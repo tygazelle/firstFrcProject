@@ -60,13 +60,12 @@ public class ArmConstants {
 
         ENCODER.applyConfiguration(config);
         ENCODER.setSimulationInputsFromTalonFX(MOTOR);
-        MOTOR.registerSignal(TalonFXSignal.MOTOR_VOLTAGE,100);
         ENCODER.registerSignal(CANcoderSignal.POSITION,100);
     }
 
     public enum ArmState {
         OPEN(Rotation2d.fromDegrees(120)),
-        CLOSED(Rotation2d.fromDegrees(0)),
+        CLOSE(Rotation2d.fromDegrees(0)),
         HALF_OPEN(Rotation2d.fromDegrees(60));
 
         final Rotation2d targetAngle;

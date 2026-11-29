@@ -59,7 +59,7 @@ public class RobotContainer {
 
     private void bindDefaultCommands() {
         SWERVE.setDefaultCommand(GeneralCommands.getFieldRelativeDriveCommand());
-        ARM.setDefaultCommand(ArmCommands.getsetTargetStateCommand(ArmConstants.ArmState.CLOSED));
+        ARM.setDefaultCommand(ArmCommands.getsetTargetStateCommand(ArmConstants.ArmState.CLOSE));
     }
 
     private void bindControllerCommands() {

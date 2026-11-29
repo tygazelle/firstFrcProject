@@ -1,15 +1,18 @@
 package frc.trigon.robot.subsystems.arm;
 
+import com.ctre.phoenix6.controls.VoltageOut;
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.geometry.Rotation2d;
 import frc.trigon.lib.hardware.phoenix6.cancoder.CANcoderEncoder;
 import frc.trigon.lib.hardware.phoenix6.cancoder.CANcoderSignal;
 import frc.trigon.lib.hardware.phoenix6.talonfx.TalonFXMotor;
 import frc.trigon.robot.subsystems.MotorSubsystem;
+
 public class Arm extends MotorSubsystem {
     private final PIDController pidController = ArmConstants.PID;
     private final CANcoderEncoder encoder = ArmConstants.ENCODER;
     private final TalonFXMotor motor = ArmConstants.MOTOR;
+    private final VoltageOut voltageOut = new VoltageOut(0).withEnableFOC(ArmConstants.FOC_ENABLED);
 
     @Override
     public void stop() {
@@ -17,7 +20,7 @@ public class Arm extends MotorSubsystem {
     }
 
     public void setTargetAngle(Rotation2d targetAngle) {
-        motor.setPosition(getPidArmCaculationRotations(targetAngle));
+        motor.setControl(voltageOut.withOutput(getPidArmCaculationRotations(targetAngle)));;
     }
 
     private double getEncoderArmPostionRotations(){
