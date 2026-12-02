@@ -60,7 +60,7 @@ public class ArmConstants {
 
         ENCODER.applyConfiguration(config);
         ENCODER.setSimulationInputsFromTalonFX(MOTOR);
-        ENCODER.registerSignal(CANcoderSignal.POSITION,100);
+        ENCODER.registerSignal(CANcoderSignal.POSITION, 100);
     }
 
     public enum ArmState {

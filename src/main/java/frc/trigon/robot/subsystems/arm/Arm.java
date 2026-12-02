@@ -12,15 +12,15 @@ public class Arm extends MotorSubsystem {
     private final PIDController pidController = ArmConstants.PID;
     private final CANcoderEncoder encoder = ArmConstants.ENCODER;
     private final TalonFXMotor motor = ArmConstants.MOTOR;
-    private final VoltageOut voltageOut = new VoltageOut(0).withEnableFOC(ArmConstants.FOC_ENABLED);
+    private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(ArmConstants.FOC_ENABLED);
 
     @Override
     public void stop() {
         motor.stopMotor();
     }
 
-    public void setTargetAngle(Rotation2d targetAngle) {
-        motor.setControl(voltageOut.withOutput(getPidArmCaculationRotations(targetAngle)));;
+    void setTargetAngle(Rotation2d targetAngle) {
+        motor.setControl(voltageRequest.withOutput(getPidArmCaculationRotations(targetAngle)));;
     }
 
     private double getEncoderArmPostionRotations(){
