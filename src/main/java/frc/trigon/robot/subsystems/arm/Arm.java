@@ -4,7 +4,6 @@ import com.ctre.phoenix6.controls.VoltageOut;
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
-import edu.wpi.first.math.trajectory.struct.TrapezoidProfileStateStruct;
 import edu.wpi.first.wpilibj.Timer;
 import frc.trigon.lib.hardware.phoenix6.cancoder.CANcoderEncoder;
 import frc.trigon.lib.hardware.phoenix6.cancoder.CANcoderSignal;
@@ -13,7 +12,7 @@ import frc.trigon.lib.hardware.phoenix6.talonfx.TalonFXSignal;
 import frc.trigon.robot.subsystems.MotorSubsystem;
 
 public class Arm extends MotorSubsystem {
-    private TrapezoidProfile angleMotorProfile = null;
+    private TrapezoidProfile aemMotorProfile = null;
     private double lastAngleMotorProifleGenrationTime;
     private final PIDController pidController = ArmConstants.PID;
     private final CANcoderEncoder encoder = ArmConstants.ENCODER;
@@ -27,8 +26,8 @@ public class Arm extends MotorSubsystem {
         motor.stopMotor();
     }
 
-    private void generateAngleMotionProfile(Rotation2d targetAngle) {
-        angleMotorProfile = new TrapezoidProfile(
+    void generateArmMotionProfile(Rotation2d targetAngle) {
+        aemMotorProfile = new TrapezoidProfile(
                 ArmConstants.ANGLE_CONSTRAINS
 //                the text bellow is how it was done in an older version of wiblip
 //                because of this I have made a variable above which is set below to the values that would in past be given here
@@ -41,18 +40,18 @@ public class Arm extends MotorSubsystem {
         lastAngleMotorProifleGenrationTime = Timer.getFPGATimestamp();
     }
 
-    private double getLastAngleMotorProifleGenrationTime() {
+    private double getTimeElapsedSinceMotorProfileGenration() {
         return Timer.getTimestamp() -lastAngleMotorProifleGenrationTime;
     }
 
-    private void setTargetAngleFromProfile() {
-        if (angleMotorProfile == null) {
+    void setTargetAngleFromProfile() {
+        if (aemMotorProfile == null) {
             stop();
             return;
         }
 
-        TrapezoidProfile.State targetState = angleMotorProfile.calculate(getLastAngleMotorProifleGenrationTime(), trapezoidProfileGoalState, trapezoidProfileIntialState);
-        motor.
+        TrapezoidProfile.State targetState = aemMotorProfile.calculate(getTimeElapsedSinceMotorProfileGenration(), trapezoidProfileGoalState, trapezoidProfileIntialState);
+        pidController.calculate(targetState.position);
     }
 
     private double getArmMotorPostionDegrees() {

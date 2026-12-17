@@ -2,6 +2,7 @@ package frc.trigon.robot.subsystems.arm;
 
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.FunctionalCommand;
 import edu.wpi.first.wpilibj2.command.StartEndCommand;
 import frc.trigon.robot.RobotContainer;
 
@@ -18,6 +19,17 @@ public class ArmCommands {
         return new StartEndCommand(
                 () -> RobotContainer.ARM.setTargetAngle(targetState.targetAngle),
                 RobotContainer.ARM::stop,
+                RobotContainer.ARM
+        );
+    }
+
+    public Command getSetTargetArmAngle(Rotation2d angle) {
+        return new FunctionalCommand(
+                () -> RobotContainer.ARM.generateArmMotionProfile(angle),
+                RobotContainer.ARM::setTargetAngleFromProfile,
+                (interrupted) -> {
+                },
+                () -> false,
                 RobotContainer.ARM
         );
     }
