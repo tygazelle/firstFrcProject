@@ -23,6 +23,7 @@ public class ArmConstants {
             ENCODER_NAME = "ArmEncoder";
     static final TalonFXMotor ARM_MOTOR = new TalonFXMotor(MOTOR_ID, MOTOR_NAME);
     static final CANcoderEncoder ARM_MOTOR_ENCODER = new CANcoderEncoder(ENCODER_ID, ENCODER_NAME);
+
     private static final InvertedValue INVERTED_VALUE = InvertedValue.Clockwise_Positive;
     private static final NeutralModeValue NEUTRAL_MODE_VALUE = NeutralModeValue.Coast;
     private static final double GEAR_RATIO = 1.0;
@@ -33,15 +34,16 @@ public class ArmConstants {
             ARM_MOTOR_FF_KS = 0.5,
             ARM_MOTOR_FF_KV = 0.7,
             ARM_MOTOR_FF_KA = 0.3,
-            ARM_MOTOR_FF_KG = 0.9,
+            ARM_MOTOR_FF_KG = 0.9;
+    static final PIDController ARM_MOTOR_PID = new PIDController(ARM_MOTOR_PID_KP, ARM_MOTOR_PID_KI, ARM_MOTOR_PID_KD);
+    static final ArmFeedforward ARM_MOTOR_FEED_FORWARD = new ArmFeedforward(ARM_MOTOR_FF_KS, ARM_MOTOR_FF_KG, ARM_MOTOR_FF_KV, ARM_MOTOR_FF_KA);
+    private static final double
             MAX_ANGLE_VELOCITY = 1.0,
             MAX_ANGLE_ACCELERATION = 1.0;
     static final TrapezoidProfile.Constraints ANGLE_CONSTRAINS = new TrapezoidProfile.Constraints(
             MAX_ANGLE_VELOCITY,
             MAX_ANGLE_ACCELERATION
     );
-    static final PIDController ARM_MOTOR_PID = new PIDController(ARM_MOTOR_PID_KP, ARM_MOTOR_PID_KI, ARM_MOTOR_PID_KD);
-    static final ArmFeedforward ARM_MOTOR_FEED_FORWARD = new ArmFeedforward(ARM_MOTOR_FF_KS, ARM_MOTOR_FF_KG, ARM_MOTOR_FF_KV, ARM_MOTOR_FF_KA);
     static final boolean FOC_ENABLED = true;
 
     static {

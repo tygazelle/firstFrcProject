@@ -11,17 +11,18 @@ import frc.trigon.lib.hardware.phoenix6.cancoder.CANcoderEncoder;
 import frc.trigon.lib.hardware.phoenix6.cancoder.CANcoderSignal;
 import frc.trigon.lib.hardware.phoenix6.talonfx.TalonFXMotor;
 import frc.trigon.lib.hardware.phoenix6.talonfx.TalonFXSignal;
+import frc.trigon.lib.utilities.Conversions;
 import frc.trigon.robot.subsystems.MotorSubsystem;
 
 public class Arm extends MotorSubsystem {
-    private TrapezoidProfile armMotorProfile = null;
-    private double lastArmMotorProfileGenerationTime;
     private final PIDController pidController = ArmConstants.ARM_MOTOR_PID;
     private final CANcoderEncoder encoder = ArmConstants.ARM_MOTOR_ENCODER;
     private final TalonFXMotor motor = ArmConstants.ARM_MOTOR;
     private final ArmFeedforward feedforward = ArmConstants.ARM_MOTOR_FEED_FORWARD;
     private final VoltageOut voltageRequest = new VoltageOut(0).withEnableFOC(ArmConstants.FOC_ENABLED);
-    TrapezoidProfile.State
+    private TrapezoidProfile armMotorProfile = null;
+    private double lastArmMotorProfileGenerationTime;
+    private TrapezoidProfile.State
             trapezoidProfileGoalState = null,
             trapezoidProfileIntialState = null;
 
@@ -39,10 +40,9 @@ public class Arm extends MotorSubsystem {
 //                new TrapezoidProfile.State(getArmMotorPostionDegrees(), getAngleMotorVolcoity())
         );
         trapezoidProfileGoalState = new TrapezoidProfile.State(targetAngle.getDegrees(), 0);
-        trapezoidProfileIntialState = new TrapezoidProfile.State(getArmMotorPostionDegrees(), getAngleMotorVolcoity());
+        trapezoidProfileIntialState = new TrapezoidProfile.State(getArmMotorPostionDegrees(), getAngleMotorVolcoityDegrees());
 
-        lastArmMotorProfileGenerationTime = Timer.getFPGATimestamp();
-    }
+        lastArmMotorProfileGenerationTime = Timer.getTimestamp();}
 
     private double armMotorProfileGenrationTime() {
         return Timer.getTimestamp() - lastArmMotorProfileGenerationTime;
@@ -54,36 +54,36 @@ public class Arm extends MotorSubsystem {
             return;
         }
 
-        TrapezoidProfile.State targetState = armMotorProfile.calculate(armMotorProfileGenrationTime(), trapezoidProfileGoalState, trapezoidProfileIntialState);
-        double pidOutput = ArmConstants.ARM_MOTOR_PID.calculate(
+        final TrapezoidProfile.State targetState = armMotorProfile.calculate(armMotorProfileGenrationTime(), trapezoidProfileGoalState, trapezoidProfileIntialState);
+        final double pidOutput = ArmConstants.ARM_MOTOR_PID.calculate(
                 getArmMotorPostionDegrees(),
                 targetState.position
         );
-        double feedforward = ArmConstants.ARM_MOTOR_FEED_FORWARD.calculate(Units.degreesToRadians(targetState.position),
+        final double feedforward = ArmConstants.ARM_MOTOR_FEED_FORWARD.calculate(
+                Units.degreesToRadians(targetState.position),
                 Units.degreesToRadians(targetState.velocity)
         );
         motor.setControl(voltageRequest.withOutput( pidOutput + feedforward));
     }
 
     private double getArmMotorPostionDegrees() {
-        double motorAngle = motor.getSignal(TalonFXSignal.POSITION);
-        return motorAngle*360;
+        return Rotation2d.fromRotations(motor.getSignal(TalonFXSignal.POSITION)).getDegrees();
     }
 
-    private double getAngleMotorVolcoity(){
-        double AngleMotorVolcoity = motor.getSignal(TalonFXSignal.VELOCITY);
-        return AngleMotorVolcoity*360;
+    private double getAngleMotorVolcoityDegrees(){
+        final double AngleMotorVolcoity = motor.getSignal(TalonFXSignal.VELOCITY);
+        return Conversions.rotationsToDegrees(AngleMotorVolcoity);
     }
 
     void setTargetAngle(Rotation2d targetAngle) {
         motor.setControl(voltageRequest.withOutput(getPidArmCaculationRotations(targetAngle)));
     }
 
-    private double getEncoderArmPostionRotations(){
-        return encoder.getSignal(CANcoderSignal.POSITION);
+    private Rotation2d getEncoderArmPosition(){
+        return Rotation2d.fromRotations(encoder.getSignal(CANcoderSignal.POSITION));
     }
 
     private double getPidArmCaculationRotations(Rotation2d targetAngle){
-        return pidController.calculate(getEncoderArmPostionRotations(),targetAngle.getRadians());
+        return pidController.calculate(getEncoderArmPosition().getRadians(),targetAngle.getRadians());
     }
 }
