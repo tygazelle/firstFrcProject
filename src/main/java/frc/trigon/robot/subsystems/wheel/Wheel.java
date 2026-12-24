@@ -14,6 +14,7 @@ public class Wheel extends MotorSubsystem {
     }
 
     private double getVoltage() {
+
         return motor.getSignal(TalonFXSignal.MOTOR_VOLTAGE);
     }
 
@@ -25,6 +26,7 @@ public class Wheel extends MotorSubsystem {
         setVoltage(6.0);
     }
 
+    @Override
     public void stop(){
         motor.stopMotor();
     }
