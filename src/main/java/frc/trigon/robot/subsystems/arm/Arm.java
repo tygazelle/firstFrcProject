@@ -34,15 +34,15 @@ public class Arm extends MotorSubsystem {
     void generateArmMotorProfile(Rotation2d targetAngle) {
         armMotorProfile = new TrapezoidProfile(
                 ArmConstants.ANGLE_CONSTRAINS
-//                the text bellow is how it was done in an older version of wiblip
-//                because of this I have made a variable above which is set below to the values that would in past be given here
-//                new TrapezoidProfile.State(targetAngle.getDegrees(), 0),
-//                new TrapezoidProfile.State(getArmMotorPostionDegrees(), getAngleMotorVolcoity())
         );
         trapezoidProfileGoalState = new TrapezoidProfile.State(targetAngle.getDegrees(), 0);
-        trapezoidProfileIntialState = new TrapezoidProfile.State(getArmMotorPostionDegrees(), getAngleMotorVolcoityDegrees());
+        trapezoidProfileIntialState = new TrapezoidProfile.State(getEncoderArmPositionRotation2d().getDegrees(), getAngleMotorVolcoityDegreesPerSeconds());
 
         lastArmMotorProfileGenerationTime = Timer.getTimestamp();}
+
+    void setTargetAngle(Rotation2d targetAngle) {
+        motor.setControl(voltageRequest.withOutput(getPidArmCaculationRotations(targetAngle)));
+    }
 
     private double armMotorProfileGenrationTime() {
         return Timer.getTimestamp() - lastArmMotorProfileGenerationTime;
@@ -56,34 +56,26 @@ public class Arm extends MotorSubsystem {
 
         final TrapezoidProfile.State targetState = armMotorProfile.calculate(armMotorProfileGenrationTime(), trapezoidProfileGoalState, trapezoidProfileIntialState);
         final double pidOutput = ArmConstants.ARM_MOTOR_PID.calculate(
-                getArmMotorPostionDegrees(),
+                getEncoderArmPositionRotation2d().getDegrees(),
                 targetState.position
         );
-        final double feedforward = ArmConstants.ARM_MOTOR_FEED_FORWARD.calculate(
+        final double feedforwardOutput = feedforward.calculate(
                 Units.degreesToRadians(targetState.position),
                 Units.degreesToRadians(targetState.velocity)
         );
-        motor.setControl(voltageRequest.withOutput( pidOutput + feedforward));
+        motor.setControl(voltageRequest.withOutput(pidOutput + feedforwardOutput));
     }
 
-    private double getArmMotorPostionDegrees() {
-        return Rotation2d.fromRotations(motor.getSignal(TalonFXSignal.POSITION)).getDegrees();
-    }
-
-    private double getAngleMotorVolcoityDegrees(){
+    private double getAngleMotorVolcoityDegreesPerSeconds(){
         final double AngleMotorVolcoity = motor.getSignal(TalonFXSignal.VELOCITY);
         return Conversions.rotationsToDegrees(AngleMotorVolcoity);
     }
 
-    void setTargetAngle(Rotation2d targetAngle) {
-        motor.setControl(voltageRequest.withOutput(getPidArmCaculationRotations(targetAngle)));
-    }
-
-    private Rotation2d getEncoderArmPosition(){
+    private Rotation2d getEncoderArmPositionRotation2d(){
         return Rotation2d.fromRotations(encoder.getSignal(CANcoderSignal.POSITION));
     }
 
     private double getPidArmCaculationRotations(Rotation2d targetAngle){
-        return pidController.calculate(getEncoderArmPosition().getRadians(),targetAngle.getRadians());
+        return pidController.calculate(getEncoderArmPositionRotation2d().getRadians(),targetAngle.getRadians());
     }
 }

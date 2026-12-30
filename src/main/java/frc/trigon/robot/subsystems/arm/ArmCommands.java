@@ -23,9 +23,9 @@ public class ArmCommands {
         );
     }
 
-    public Command getSetTargetArmAngleCommand(Rotation2d angle) {
+    public static Command getSetTargetArmAngleCommand(Rotation2d TargetAngle) {
         return new FunctionalCommand(
-                () -> RobotContainer.ARM.generateArmMotorProfile(angle),
+                () -> RobotContainer.ARM.generateArmMotorProfile(TargetAngle),
                 RobotContainer.ARM::setTargetAngleFromProfile,
                 (interrupted) -> {
                 },
